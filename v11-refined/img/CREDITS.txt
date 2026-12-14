@@ -1,0 +1,51 @@
+Version 11 refined: stand-in pictures and film. None of them shows a Hemmings product.
+
+Photographs from Unsplash (unsplash.com), used under the Unsplash License. Source page: https://unsplash.com/photos/<id>
+hero-bench.jpg    photo-1619389735429-fe80000e7e53
+hero-arch.jpg     photo-1692690134767-90bcc75d5653
+season-quilt.jpg  photo-1733472107207-547dc85e1d31
+gift.jpg          photo-1668127039852-0e7c8b3a1601
+cush-niche.jpg    photo-1557502236-b389b3a38a7d
+bed-blue.jpg      photo-1653049834152-6610f3397cf9
+cush-crochet.jpg  photo-1728238321467-24afdb67ed36
+quilt-patch.jpg   photo-1594526761005-4ccdbd608d2b
+quilt-bright.jpg  photo-1692561141101-c1528235e6bf
+quilt-bed.jpg     photo-1623111773154-05d3be4a70d7
+quilt-throw.jpg   photo-1623111771624-03de0f3361c5
+print-rose.jpg    photo-1642357083553-0afd747c38cd
+print-meadow.jpg  photo-1767590518755-0e4bd5404e1f
+print-leaf.jpg    photo-1635956765725-fcfa32b8fc30
+print-block.jpg   photo-1693990152130-e26786cc6160
+fabrics.jpg       photo-1507434745378-235a6297156b
+
+Film from Mixkit, used under the Mixkit free licence.
+weaving.mp4       https://mixkit.co/free-stock-video/woman-weaving-a-cloth-on-a-large-wooden-loom-4479/
+
+Unsplash photographs carried over from the earlier versions:
+r_bath2.jpg  photo-1638232928539-6e91c47ddec5
+r_bath3.jpg  photo-1760722974657-f64bce2f9cc5
+r_bath4.jpg  photo-1523471826770-c437b4636fe6
+r_bath5.jpg  photo-1617811449482-31093c8cee16
+r_bedding.jpg  photo-1793061922581-8d4cd508506a
+r_blankets.jpg  photo-1600369672770-985fd30004eb
+r_care.jpg  photo-1574421233376-06f2ccf017f7
+r_chair.jpg  photo-1649185885618-4bda573fc4b4
+r_comfort.jpg  photo-1620751852890-a89137ec78b9
+r_cushion.jpg  photo-1776186243368-50a3ed7cd200
+r_duvet.jpg  photo-1651936020103-65154077c003
+r_fabric.jpg  photo-1518019671582-55004f1bc9ab
+r_knit.jpg  photo-1674475760738-8c7af859f821
+r_knit3.jpg  photo-1608158222851-af032106bca9
+r_layering.jpg  photo-1687816043307-59bc1c729f82
+r_pillows.jpg  photo-1445991842772-097fea258e7b
+r_quilt.jpg  photo-1697220214880-5545ef908dd4
+r_room.jpg  photo-1721272243713-0f83e9d1188c
+r_sheets.jpg  photo-1614226114676-8e02ac5f4763
+r_sheets2.jpg  photo-1564019472017-b51398323027
+r_sofa1.jpg  photo-1759722665629-29df6ee4f9a5
+r_sofa3.jpg  photo-1759722665610-e13e59aa117b
+r_stack.jpg  photo-1622532470022-24107cac5ef3
+r_throw.jpg  photo-1766727923658-ae4d4d837239
+r_throw2.jpg  photo-1757969704802-4d0050f038d7
+r_towels.jpg  photo-1666934209606-a955a12edd63
+r_window.jpg  photo-1689155627999-f9799dd9134f
