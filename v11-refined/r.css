@@ -352,23 +352,48 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
   .post { flex: 0 0 62%; aspect-ratio: 4 / 5; scroll-snap-align: start; }
 }
 
-/* ---------- about us: a film in a doorway that opens to the full width ---------- */
-.film { position: relative; margin-top: var(--gap); height: clamp(440px, 84vh, 700px); overflow: hidden; background: var(--beige); }
-.film .stage { position: absolute; inset: 0; clip-path: inset(var(--it, 0%) var(--ix, 0%) 0 var(--ix, 0%) round var(--ir, 0px) var(--ir, 0px) 0 0); background: #3a2f27; color: #fff; }
-.film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.film .stage::after { content: ""; position: absolute; inset: 0; background: rgba(24, 18, 14, .34); }
-.film .tx { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; padding: 0 var(--pad); }
-.film h2 { font-size: clamp(36px, 4.6vw, 68px); line-height: 1.04; font-weight: 400; }
-.film .kick { color: #fff; }
-.film .vbtn { position: absolute; z-index: 2; right: 18px; bottom: 18px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .7); color: #fff; }
-.film .vbtn svg { width: 12px; height: 12px; fill: currentColor; }
-.film .vbtn .a { display: none; }
-.film .vbtn.paused .a { display: block; }
-.film .vbtn.paused .b { display: none; }
+/* ---------- about us: a film banner, then pictures with words ---------- */
+.vhero { position: relative; height: calc(100vh - var(--chrome)); height: calc(100svh - var(--chrome)); min-height: 460px; overflow: hidden; background: #3a2f27; color: #fff; }
+.vhero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vhero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(24, 18, 14, .22), rgba(24, 18, 14, .5)), linear-gradient(180deg, rgba(24, 18, 14, .1) 60%, rgba(24, 18, 14, .5)); }
+.vtx { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 var(--pad) 40px; text-align: center; text-shadow: 0 1px 22px rgba(20, 10, 6, .45); }
+.vtx .kick { color: #fff; }
+.vtx h1 { max-width: 14em; font: 500 clamp(40px, 6vw, 96px)/1.02 var(--serif); letter-spacing: -.005em; text-wrap: balance; }
+.vtx .s { font-size: clamp(16px, 1.5vw, 20px); color: #F4EFE6; }
+.cue { position: absolute; z-index: 3; left: 50%; bottom: 20px; display: grid; justify-items: center; gap: 8px; transform: translateX(-50%); font: 600 10.5px/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: #fff; }
+.cue svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; animation: cue 2.2s ease-in-out infinite; }
+@keyframes cue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+.vhero .vbtn { position: absolute; z-index: 3; right: 18px; bottom: 18px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .7); color: #fff; transition: background .3s, color .3s; }
+.vhero .vbtn:hover { background: #fff; color: var(--ink); }
+.vhero .vbtn svg { width: 12px; height: 12px; fill: currentColor; }
+.vhero .vbtn .a { display: none; }
+.vhero .vbtn.paused .a { display: block; }
+.vhero .vbtn.paused .b { display: none; }
+@media (max-height: 520px) { .vhero { min-height: 240px; } .vtx { gap: 8px; padding-bottom: 20px; } .vtx h1 { font-size: clamp(28px, 10vh, 44px); } .vtx .s, .cue { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cue svg { animation: none; } }
+
+.pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); }
+.pillars .pp { overflow: hidden; border-radius: var(--r); background: var(--beige); aspect-ratio: 4 / 5; }
+.pillars .pp img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+.pillars li:hover .pp img { transform: scale(1.04); }
+.pillars h3 { margin: 16px 0 6px; font-size: clamp(24px, 2.2vw, 31px); line-height: 1.1; }
+.pillars p { max-width: 30em; color: #4A4D47; }
+.mosaic { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 16vw, 330px); gap: 12px; }
+.mosaic a { position: relative; overflow: hidden; border-radius: var(--r); background: var(--beige); }
+.mosaic a:first-child { grid-column: span 2; grid-row: span 2; }
+.mosaic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+.mosaic a:hover img { transform: scale(1.05); }
+.mosaic span { position: absolute; left: 0; right: 0; bottom: 0; padding: 38px 16px 14px; background: linear-gradient(0deg, rgba(20, 14, 10, .62), transparent); color: #fff; font: 600 10.5px/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; }
+.aboutcta { margin-top: var(--gap); padding-block: clamp(44px, 6vw, 84px); background: var(--beige); text-align: center; }
+.aboutcta .wrap { display: grid; justify-items: center; gap: 14px; }
+.aboutcta h2 { max-width: 16em; font-size: clamp(32px, 3.6vw, 52px); line-height: 1.04; text-wrap: balance; }
+.aboutcta .btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+main:has(> .aboutcta:last-child) + .ft { margin-top: 0; }
+@media (max-width: 860px) { .pillars { grid-template-columns: minmax(0, 1fr); } .pillars .pp { aspect-ratio: 4 / 3; } }
+@media (max-width: 700px) { .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 38vw; } .mosaic a:first-child { grid-column: span 2; grid-row: span 1; } }
 
 /* ---------- footer, with the newsletter inside it ---------- */
 .ft { margin-top: var(--gap); background: var(--ink); color: #F2ECE0; }
-main:has(> .film:last-child) + .ft { margin-top: 0; }
 .ft-top { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.2fr); gap: clamp(30px, 5vw, 80px); padding-block: clamp(40px, 5vw, 64px) 36px; }
 .ft-news h2 { font-size: clamp(28px, 2.6vw, 36px); line-height: 1.1; margin-bottom: 8px; }
 .ft-news p { color: #C9C7BD; font-size: 14.5px; }

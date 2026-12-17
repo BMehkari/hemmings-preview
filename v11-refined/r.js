@@ -372,27 +372,17 @@
     draw();
   }
 
-  // About us: the film starts in a doorway and opens to the full width as it arrives.
-  function film() {
-    var el = document.querySelector('.film'); if (!el) return;
-    var stage = el.querySelector('.stage'), v = el.querySelector('video'), btn = el.querySelector('.vbtn'), held = reduce, ticking = false;
-    function open() {
-      ticking = false;
-      var r = el.getBoundingClientRect(), vh = window.innerHeight;
-      var k = reduce ? 1 : Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.85)));
-      var narrow = window.innerWidth < 720;
-      stage.style.setProperty('--ix', ((1 - k) * (narrow ? 8 : 27)).toFixed(2) + '%');
-      stage.style.setProperty('--it', ((1 - k) * 7).toFixed(2) + '%');
-      stage.style.setProperty('--ir', ((1 - k) * (narrow ? 200 : 420)).toFixed(0) + 'px');
-    }
-    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(open); } }, { passive: true });
-    window.addEventListener('resize', open); open();
+  // About us: the banner film plays while it is on screen, with a button to pause it. Reduced motion: it stays still.
+  function vhero() {
+    var el = document.querySelector('.vhero'); if (!el) return;
+    var v = el.querySelector('video'), btn = el.querySelector('.vbtn'), held = reduce;
     function label() { btn.classList.toggle('paused', v.paused); btn.setAttribute('aria-label', v.paused ? 'Play film' : 'Pause film'); }
     v.addEventListener('play', label); v.addEventListener('pause', label); label();
     btn.addEventListener('click', function () { held = !v.paused; if (v.paused) v.play(); else v.pause(); });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting && !held) v.play().catch(function () {}); else v.pause(); });
-    }, { rootMargin: '200px 0px' }).observe(el);
+    }, { rootMargin: '100px 0px' }).observe(el);
+    else if (!held) v.play().catch(function () {});
   }
 
   /* ---------- listing pages: filter and sort in a panel, with the groups of Boll & Branch's sheet collection ---------- */
@@ -657,7 +647,7 @@
     if (!contact.checkValidity()) { $('formNote').textContent = 'Please add your name, a valid email address and a message.'; return; }
     contact.reset(); $('formNote').textContent = 'Thank you. In this preview the message is not sent anywhere.';
   });
-  hero(); bestsellers(); sheetRows(); builder(); film(); listing(); product(); bagPage();
+  hero(); bestsellers(); sheetRows(); builder(); vhero(); listing(); product(); bagPage();
   paint(); reveal();
 
   // what the checkout and account pages (store.js) share with the rest of the store
