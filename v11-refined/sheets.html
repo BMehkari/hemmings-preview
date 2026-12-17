@@ -17,10 +17,29 @@
 <main data-page="sheets" data-list="sheets">
 <header class="phead photo"><img src="img/bed-blue.jpg" alt="" style="--pos:50% 55%"><p class="kick">Shop</p><h1 id="title">Sheets</h1><p id="intro">Solids and prints in percale, sateen, cambric and washed linen.</p></header>
 <nav class="wrap crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>Sheets</span></nav>
-<section class="wrap">
-  <div class="bar" id="bar"><div class="tabs" id="tabs" role="group" aria-label="Filter"></div><div class="right"><span class="count" id="count"></span><label class="sr" for="sort">Sort by</label><select id="sort"><option value="featured">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></div></div>
-  <div class="grid4" id="grid" aria-live="polite"></div>
+<section class="wrap shop" id="shop">
+  <div class="bar" id="bar">
+    <button type="button" class="fbtn" id="fToggle" aria-expanded="true" aria-controls="fPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span id="fLabel">Hide filter &amp; sort</span></button>
+    <div class="chosen" id="chosen"></div>
+    <span class="count" id="count" role="status"></span>
+  </div>
+  <div class="shopgrid">
+    <aside class="fpanel" id="fPanel" aria-label="Filter and sort">
+      <div class="fhead"><h2>Filter &amp; sort</h2><button type="button" id="fClose" aria-label="Close filter and sort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+      <div class="fbody" id="fBody"></div>
+      <div class="ffoot"><button type="button" class="btn" id="fShow">Show pieces</button><button type="button" class="tlink" id="fClear" hidden>Clear all</button></div>
+    </aside>
+    <div class="grid4" id="grid" aria-live="polite"></div>
+  </div>
+  <div class="fveil" id="fVeil" hidden></div>
 </section>
+<section class="sec wrap" aria-labelledby="fabH"><div class="head"><p class="kick">Know your fabric</p><h2 id="fabH">Which weave is yours?</h2></div>
+<ul class="weaves">
+  <li><h3>Percale</h3><p>A plain, close weave. Matte, crisp and cool to sleep on.</p></li>
+  <li><h3>Sateen</h3><p>More thread on the face. Smooth, with a soft sheen.</p></li>
+  <li><h3>Cambric</h3><p>Fine, light cotton that breathes through warm months.</p></li>
+  <li><h3>Washed linen</h3><p>Airy and relaxed, softer with every wash.</p></li>
+</ul></section>
 </main>
 <script src="r.js"></script>
 </body>

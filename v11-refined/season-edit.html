@@ -17,9 +17,25 @@
 <main data-page="season-edit" data-list="season">
 <header class="phead photo"><img src="img/season-quilt.jpg" alt="" style="--pos:60% 75%"><p class="kick">This season</p><h1 id="title">Season Edit</h1><p id="intro">Warm colour and layered texture for cooler days.</p></header>
 <nav class="wrap crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>Season Edit</span></nav>
-<section class="wrap">
-  <div class="bar" id="bar"><div class="tabs" id="tabs" role="group" aria-label="Filter"></div><div class="right"><span class="count" id="count"></span><label class="sr" for="sort">Sort by</label><select id="sort"><option value="featured">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></div></div>
-  <div class="grid4" id="grid" aria-live="polite"></div>
+<section class="wrap" style="padding-top:20px"><div class="colls">
+  <a class="coll" href="quilts.html"><img src="img/quilt-bright.jpg" alt="" loading="lazy"><div><h2>Layer the bed</h2><p>Patchwork and stitched quilts.</p><span class="tlink">Shop quilts</span></div></a>
+  <a class="coll" href="decorative-pillows.html"><img src="img/hero-bench.jpg" alt="" loading="lazy"><div><h2>Warm the corners</h2><p>Velvet, brocade and embroidery.</p><span class="tlink">Shop pillows</span></div></a>
+</div></section>
+<section class="wrap shop" id="shop">
+  <div class="bar" id="bar">
+    <button type="button" class="fbtn" id="fToggle" aria-expanded="true" aria-controls="fPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span id="fLabel">Hide filter &amp; sort</span></button>
+    <div class="chosen" id="chosen"></div>
+    <span class="count" id="count" role="status"></span>
+  </div>
+  <div class="shopgrid">
+    <aside class="fpanel" id="fPanel" aria-label="Filter and sort">
+      <div class="fhead"><h2>Filter &amp; sort</h2><button type="button" id="fClose" aria-label="Close filter and sort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+      <div class="fbody" id="fBody"></div>
+      <div class="ffoot"><button type="button" class="btn" id="fShow">Show pieces</button><button type="button" class="tlink" id="fClear" hidden>Clear all</button></div>
+    </aside>
+    <div class="grid4" id="grid" aria-live="polite"></div>
+  </div>
+  <div class="fveil" id="fVeil" hidden></div>
 </section>
 </main>
 <script src="r.js"></script>

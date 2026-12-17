@@ -77,19 +77,38 @@
   add('gifts', 'guest-box', 'Guest Room Box', 'Towels and sheet set', 7800, 'r_towels', { d: 'Fresh white towels and a sheet set for visitors.' });
   add('gifts', 'cushion-box', 'Cushion Pair Box', 'Two cushions', 5200, 'cush-niche', { d: 'Two embroidered cushions, wrapped together.' });
 
+  /* Attributes the filters use. SAMPLE VALUES: in the store they are set on each product (sizes and stock from the variants, colours from the swatches). */
+  var FCOL = { Ivory: '#F4EFE2', Sand: '#E2CFAE', Blush: '#EDC9C0', Sage: '#C3D1B2', Mist: '#C6D3DC', Clay: '#DCAD92', Stone: '#C9C4B9', Mustard: '#E8C76A', Indigo: '#6A7FA3', Forest: '#4E6B4B', Rust: '#B8553F', Multi: 'conic-gradient(#B8553F, #E8C76A, #4E6B4B, #6A7FA3, #B8553F)' };
+  var HUE = {   // colours for pieces without swatches
+    'rose-garden': ['Blush', 'Ivory'], 'indigo-dash': ['Indigo', 'Ivory'], 'jaipur-block': ['Ivory', 'Clay'], 'meadow-print': ['Mustard', 'Sage'], 'fern-leaf': ['Forest', 'Ivory'],
+    'rose-blush': ['Blush'], 'indigo-sage': ['Indigo', 'Sage'], 'block-sand': ['Sand', 'Clay'], 'linen-oat': ['Sand'],
+    'rose-comforter': ['Blush', 'Ivory'], 'indigo-comforter': ['Indigo', 'Ivory'], 'fern-comforter': ['Forest', 'Ivory'],
+    'rang-quilt': ['Multi'], 'courtyard-quilt': ['Multi'], 'heirloom-quilt': ['Rust', 'Mustard'], 'sunset-quilt': ['Multi'], 'harvest-quilt': ['Rust', 'Sand'],
+    'gul-cushion': ['Rust', 'Indigo'], 'velvet-patch': ['Multi'], 'crochet-cushion': ['Multi'],
+    'colour-towels': ['Multi'], 'olive-towels': ['Forest'], 'forest-towels': ['Forest'], 'grey-towel': ['Stone'],
+    'new-home-box': ['Ivory'], 'wedding-box': ['Multi'], 'guest-box': ['Ivory'], 'cushion-box': ['Rust', 'Indigo']
+  };
+  var SIZE_ONLY = { 'linen-oat': ['queen', 'king'], 'clay-linen': ['queen', 'king'], 'linen-comforter': ['queen', 'king'], 'rang-quilt': ['queen', 'king'], 'sunset-quilt': ['queen', 'king'], 'heritage-bedspread': ['queen', 'king'], 'harvest-quilt': ['single', 'queen'], 'indigo-comforter': ['single', 'queen'], 'sage-sateen': ['single', 'queen'] };
+  var OUT = ['linen-oat', 'courtyard-quilt', 'boucle-cushion', 'wedding-box', 'rose-blush'];   // sample sold-out pieces
+  P.forEach(function (p, i) {
+    p.ord = i; p.cl = p.sw.length ? p.sw : (HUE[p.id] || []);
+    p.sizes = p.sized ? (SIZE_ONLY[p.id] || ['single', 'queen', 'king']) : [];
+    p.out = OUT.indexOf(p.id) > -1;
+  });
+
   var byId = function (id) { return P.filter(function (p) { return p.id === id; })[0]; };
-  var SIZES = { single: 1, queen: 1.3, king: 1.5 };
+  var SIZES ={ single: 1, queen: 1.3, king: 1.5 };
   var priceOf = function (p, size) { return p.sized ? Math.round(p.price * SIZES[size || 'queen'] / 100) * 100 : p.price; };
   var SEASON = ['rang-quilt', 'sunset-quilt', 'heirloom-quilt', 'rose-comforter', 'velvet-patch', 'gul-cushion', 'boucle-cushion', 'olive-towels'];
   var CATS = { sheets: 'Sheets', comforters: 'Comforters', quilts: 'Quilts', pillows: 'Decorative Pillows', towels: 'Towels', gifts: 'Gifts' };
   var CATPAGE = { sheets: 'sheets.html', comforters: 'comforters.html', quilts: 'quilts.html', pillows: 'decorative-pillows.html', towels: 'towels.html', gifts: 'gifts.html' };
 
   /* ---------- bag and saved pieces (kept in this browser; the store's own cart replaces them) ---------- */
-  var box = function (key) {
+  var box = function (key, told) {
     var mem = [];
-    return { read: function () { try { return JSON.parse(localStorage.getItem(key)) || mem; } catch (e) { return mem; } }, write: function (v) { mem = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} paint(); } };
+    return { read: function () { try { return JSON.parse(localStorage.getItem(key)) || mem; } catch (e) { return mem; } }, write: function (v) { mem = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} paint(); if (told) document.dispatchEvent(new Event(told)); } };
   };
-  var bag = box('hemmings.r.bag'), wish = box('hemmings.r.wish');
+  var bag = box('hemmings.r.bag', 'hr:bag'), wish = box('hemmings.r.wish');
   function paint() {
     var n = bag.read().reduce(function (s, l) { return s + l.qty; }, 0), w = wish.read().length;
     all('.bagN').forEach(function (x) { x.textContent = n; });
@@ -145,9 +164,9 @@
     '<nav aria-label="Main"><ul class="hd-nav">' + bedding + item('Duvets &amp; Comforters', 'comforters') + item('Quilts', 'quilts') + '</ul></nav></div>' +
     '<a class="brand" href="index.html" aria-label="Hemmings home"><img class="wm" src="img/logo-wordmark.svg" alt="Hemmings" width="218" height="24"></a>' +
     '<div class="hd-r"><nav aria-label="More"><ul class="hd-nav">' + decor + item('Gifting', 'gifts') + item('Our Story', 'about') + '</ul></nav>' +
-    '<div class="tools">' + searchButton(' only-big') + '<a class="ic only-big" href="order-tracking.html" aria-label="Your orders" title="Track an order">' + svg('user') + '</a>' + savedLink('') + bagLink + '</div></div></div></header>' +
+    '<div class="tools">' + searchButton(' only-big') + '<a class="ic only-big" href="account.html" aria-label="My account" title="My account">' + svg('user') + '</a>' + savedLink('') + bagLink + '</div></div></div></header>' +
     '<div class="searchbar" id="searchbar" hidden><form class="wrap" role="search" action="bestsellers.html"><label class="sr" for="q">Search the store</label><input id="q" name="q" type="search" placeholder="Search sheets, quilts, cushions, towels" maxlength="60" autocomplete="off"><button class="btn" type="submit">Search</button></form></div>' +
-    '<div class="drawer" id="drawer"><nav aria-label="Menu"><a class="dlogo" href="index.html" aria-label="Hemmings home"><img src="img/logo-wordmark.svg" alt=""></a><button type="button" class="x" aria-label="Close menu">' + svg('x') + '</button><ul>' + [['Home', 'index']].concat(NAV).map(link).join('') + '</ul><h3>Help</h3><ul class="sub">' + FOOT[2][1].map(link).join('') + '</ul></nav></div>');
+    '<div class="drawer" id="drawer"><nav aria-label="Menu"><a class="dlogo" href="index.html" aria-label="Hemmings home"><img src="img/logo-wordmark.svg" alt=""></a><button type="button" class="x" aria-label="Close menu">' + svg('x') + '</button><ul>' + [['Home', 'index']].concat(NAV).map(link).join('') + '</ul><h3>Help</h3><ul class="sub">' + [['My account', 'account']].concat(FOOT[2][1]).map(link).join('') + '</ul></nav></div>');
   main.id = 'main';
   main.insertAdjacentHTML('afterend',
     '<footer class="ft"><div class="wrap ft-top"><div class="ft-news"><h2>Join the Hemmings list</h2><p>New arrivals, seasonal edits and care advice. No clutter.</p>' +
@@ -155,7 +174,7 @@
     '<div class="ft-cols">' + FOOT.map(function (c) { return '<div><h3>' + c[0] + '</h3><ul>' + c[1].map(link).join('') + '</ul></div>'; }).join('') + '</div></div>' +
     '<a class="wrap ft-sign" href="index.html" aria-label="Hemmings home"><img class="mk" src="img/logo-mark-on-dark.svg" alt="" width="80" height="80"><img class="wm" src="img/logo-wordmark-on-dark.svg" alt="Hemmings" width="420" height="46"></a>' +
     '<div class="wrap ft-end">' +
-    '<span>&copy; 2026 Hemmings by Al Karam. Cash on delivery, debit and credit card, bank transfer.</span>' +
+    '<span>&copy; 2026 Hemmings by Al Karam. Cash on delivery, debit and credit card, bank transfer, JazzCash, Easypaisa.</span>' +
     '<span class="soc"><a href="' + INSTA + '" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a><a href="https://www.pinterest.com/" target="_blank" rel="noopener">Pinterest</a></span></div></footer>' +
     '<div class="toast" id="toast" role="status"></div>');
 
@@ -213,12 +232,12 @@
   /* ---------- product card ---------- */
   function card(p) {
     var saved = wish.read().indexOf(p.id) > -1;
-    return '<article class="card" data-id="' + p.id + '">' +
+    return '<article class="card' + (p.out ? ' out' : '') + '" data-id="' + p.id + '">' +
       '<div class="pic' + (p.t ? ' tint" style="--t:' + p.t : '') + '"' + (p.pos ? ' data-pos="' + p.pos + '"' : '') + '>' +
       '<a href="product.html#' + p.id + '" tabindex="-1" aria-hidden="true"><img src="img/' + p.img + '.jpg" alt="" loading="lazy"' + (p.pos || p.zoom ? ' style="--pos:' + (p.pos || '50% 50%') + (p.zoom ? ';--z:' + p.zoom[0] + ';--o:' + p.zoom[1] : '') + '"' : '') + '>' + (p.img2 ? '<img class="alt" src="img/' + p.img2 + '.jpg" alt="" loading="lazy">' : '') + '</a>' +
-      (p.tag ? '<span class="tag">' + p.tag + '</span>' : '') +
+      (p.out ? '<span class="tag">Sold out</span>' : p.tag ? '<span class="tag">' + p.tag + '</span>' : '') +
       '<button type="button" class="wish" data-wish="' + p.id + '" aria-pressed="' + saved + '" aria-label="Save ' + esc(p.n) + '">' + svg('heart') + '</button></div>' +
-      '<button type="button" class="qa" data-add="' + p.id + '">Quick add</button>' +
+      (p.out ? '' : '<button type="button" class="qa" data-add="' + p.id + '">Quick add</button>') +
       '<div class="meta"><span class="mat">' + esc(p.mat) + '</span><h3 class="nm"><a href="product.html#' + p.id + '">' + esc(p.n) + '</a></h3><div class="row"><span class="pr">' + (p.sized ? 'From ' : '') + money(p.price) + '</span>' +
       (p.sw.length > 1 ? '<span class="sw">' + p.sw.map(function (c, i) { return '<button type="button" data-sw="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="' + c + '" title="' + c + '" style="background:' + COL[c] + '"></button>'; }).join('') + '</span>' : '') +
       '</div></div></article>';
@@ -266,6 +285,13 @@
       cb(b.getAttribute(attr), b);
     });
   }
+
+  /* ---------- size guide: PROPOSED measurements, to be confirmed with the mill ---------- */
+  var SIZE_TABLE = '<div class="sizes"><table><thead><tr><th scope="col">Size</th><th scope="col">Flat sheet</th><th scope="col">Fitted sheet</th><th scope="col">Comforter, quilt</th></tr></thead><tbody>' +
+    [['Single', '150 &times; 240', '100 &times; 200', '150 &times; 220'], ['Queen', '240 &times; 260', '150 &times; 200', '220 &times; 240'], ['King', '270 &times; 280', '180 &times; 200', '240 &times; 260']]
+      .map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>'; }).join('') +
+    '</tbody></table><p>In centimetres. Fitted sheets suit mattresses up to 30 cm deep; pillowcases are 50 &times; 75. Proposed sizes, to be confirmed.</p></div>';
+  all('[data-sizes]').forEach(function (el) { el.innerHTML = SIZE_TABLE; });
 
   /* ---------- home ---------- */
   function hero() {
@@ -369,76 +395,219 @@
     }, { rootMargin: '200px 0px' }).observe(el);
   }
 
-  /* ---------- listing pages ---------- */
+  /* ---------- listing pages: filter and sort in a panel, with the groups of Boll & Branch's sheet collection ---------- */
+  var TYPE = { sheets: 'Sheets', comforters: 'Comforters', quilts: 'Quilts', pillows: 'Decorative pillows', towels: 'Towels', gifts: 'Gift boxes' };
+  var BANDS = [['Under Rs. 3,000', 0, 3000], ['Rs. 3,000 to 6,000', 3000, 6000], ['Rs. 6,000 to 10,000', 6000, 10000], ['Over Rs. 10,000', 10000, 1e9]];
+  function fabricOf(p) {
+    var m = p.mat; if (p.cat === 'gifts') return '';
+    if (/percale/i.test(m)) return 'Cotton percale'; if (/sateen/i.test(m)) return 'Cotton sateen'; if (/cambric/i.test(m)) return 'Cotton cambric';
+    if (/linen/i.test(m)) return 'Washed linen'; if (/combed/i.test(m)) return 'Combed cotton'; if (/velvet/i.test(m)) return 'Velvet and brocade'; if (/wool/i.test(m)) return 'Wool blend';
+    return 'Cotton';
+  }
+  function tempOf(p) {
+    if (p.cat === 'sheets') return /sateen/i.test(p.mat) ? 'Balanced' : 'Cool';
+    if (p.cat === 'comforters') return /linen/i.test(p.mat) ? 'Cool' : 'Balanced';
+    if (p.cat === 'quilts') return p.id === 'heritage-bedspread' ? 'Balanced' : 'Warm';
+    return '';
+  }
+  function styleOf(p) {
+    if (p.cat === 'gifts') return '';
+    if (p.style === 'prints') return 'Printed'; if (p.style === 'solids') return 'Solid';
+    if (/embroider|gul/i.test(p.n + ' ' + p.mat)) return 'Embroidered';
+    if (/quilted|diamond/i.test(p.n)) return 'Quilted';
+    if (p.cat === 'quilts' || /patchwork/i.test(p.n)) return 'Patchwork';
+    if (/crochet|boucle|stripe|looped/i.test(p.n)) return 'Textured';
+    if (/rose|indigo|fern|jaipur|print/i.test(p.n)) return 'Printed';
+    return 'Solid';
+  }
+  var bandOf = function (p) { return BANDS.filter(function (b) { return p.price >= b[1] && p.price < b[2]; })[0][0]; };
+  var GROUPS = [
+    { k: 'size', t: 'Size', chips: true, all: ['Single', 'Queen', 'King'], vals: function (p) { return p.sizes.map(cap); } },
+    { k: 'fabric', t: 'Fabric / material', all: ['Cotton percale', 'Cotton sateen', 'Cotton cambric', 'Washed linen', 'Combed cotton', 'Cotton', 'Velvet and brocade', 'Wool blend'], vals: function (p) { var f = fabricOf(p); return f ? [f] : []; } },
+    { k: 'type', t: 'Product type', all: ['Sheets', 'Comforters', 'Quilts', 'Decorative pillows', 'Towels', 'Gift boxes'], vals: function (p) { return [TYPE[p.cat]]; } },
+    { k: 'coll', t: 'Collection', only: 'collections', all: ['Heritage Weave', 'Block Print', 'Washed Linen', 'Everyday Classics', 'Soft Essentials'], vals: function (p) { return [p.col]; } },
+    { k: 'color', t: 'Colour', dots: true, all: ['Ivory', 'Sand', 'Blush', 'Sage', 'Mist', 'Clay', 'Stone', 'Mustard', 'Indigo', 'Forest', 'Rust', 'Multi'], vals: function (p) { return p.cl; } },
+    { k: 'temp', t: 'Sleep temperature', all: ['Cool', 'Balanced', 'Warm'], vals: function (p) { var t = tempOf(p); return t ? [t] : []; } },
+    { k: 'style', t: 'Style', all: ['Solid', 'Printed', 'Quilted', 'Patchwork', 'Embroidered', 'Textured'], vals: function (p) { var s = styleOf(p); return s ? [s] : []; } },
+    { k: 'price', t: 'Price', all: BANDS.map(function (b) { return b[0]; }), vals: function (p) { return [bandOf(p)]; } }
+  ];
+  var SORTS = [['featured', 'Recommended'], ['low', 'Price: Low to High'], ['high', 'Price: High to Low'], ['new', 'Newest']];
+  var HASH = { solids: ['style', 'Solid'], prints: ['style', 'Printed'] };   // links from the menu
+
   function listing() {
     var grid = $('grid'); if (!grid) return;
-    var kind = main.dataset.list, q = '';
+    var kind = main.dataset.list, q = '', pool;
     try { q = (new URLSearchParams(location.search).get('q') || '').trim().slice(0, 60); } catch (e) {}
-    var pool, tabs = null, st = { tab: 'all', sort: 'featured' };
-    var types = [['all', 'All'], ['sheets', 'Sheets'], ['comforters', 'Comforters'], ['quilts', 'Quilts'], ['pillows', 'Pillows'], ['towels', 'Towels']];
     if (q) {
       var ql = q.toLowerCase();
       pool = P.filter(function (p) { return (p.n + ' ' + p.mat + ' ' + p.col + ' ' + CATS[p.cat]).toLowerCase().indexOf(ql) > -1; });
       $('title').textContent = 'Search'; $('intro').textContent = pool.length + (pool.length === 1 ? ' result for “' : ' results for “') + q + '”';
-    } else if (kind === 'bestsellers') { pool = P.filter(function (p) { return p.tag === 'Bestseller'; }); tabs = types; }
-    else if (kind === 'season') { pool = SEASON.map(byId); }
-    else if (kind === 'collections') { pool = P.filter(function (p) { return p.cat !== 'gifts'; }); tabs = [['all', 'All'], ['Heritage Weave', 'Heritage Weave'], ['Block Print', 'Block Print'], ['Washed Linen', 'Washed Linen'], ['Everyday Classics', 'Everyday Classics'], ['Soft Essentials', 'Soft Essentials']]; }
-    else { pool = P.filter(function (p) { return p.cat === kind; }); if (kind === 'sheets') tabs = [['all', 'All'], ['solids', 'Solids'], ['prints', 'Prints']]; }
-    var fromHash = function () { var h = decodeURIComponent(location.hash.slice(1)); if (tabs && tabs.some(function (t) { return t[0] === h; })) st.tab = h; };
-    fromHash();
+    } else if (kind === 'bestsellers') pool = P.filter(function (p) { return p.tag === 'Bestseller'; });
+    else if (kind === 'season') pool = SEASON.map(byId);
+    else if (kind === 'collections') pool = P.filter(function (p) { return p.cat !== 'gifts'; });
+    else if (kind === 'gifts') pool = P.filter(function (p) { return p.cat === 'gifts'; }).concat(P.filter(function (p) { return p.cat === 'pillows' || p.cat === 'towels'; }));
+    else pool = P.filter(function (p) { return p.cat === kind; });
+
+    // only the groups that have something to choose between on this page
+    var GR = GROUPS.filter(function (g) {
+      if (g.only && g.only !== kind) return false;
+      var seen = [];
+      pool.forEach(function (p) { g.vals(p).forEach(function (v) { if (seen.indexOf(v) < 0) seen.push(v); }); });
+      g.opts = g.all.filter(function (o) { return seen.indexOf(o) > -1; });
+      return g.opts.length > 1;
+    });
+    var st = { sort: 'featured', hide: false, f: {} };
+    GR.forEach(function (g) { st.f[g.k] = []; });
+
+    var shop = $('shop'), panel = $('fPanel'), wide = matchMedia('(min-width: 1100px)'), X = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg>';
+    var CH = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
+    var opt = function (type, g, v, extra) { return '<label class="fopt"><input type="' + type + '"' + (g ? ' data-g="' + g + '"' : ' name="fsort"') + ' value="' + esc(v) + '"><span class="fbox' + (type === 'radio' ? ' r' : '') + '"></span>' + (extra || '') + '<span class="fl">' + esc(type === 'radio' ? extra2(v) : v) + '</span>' + (type === 'radio' ? '' : '<span class="n"></span>') + '</label>'; };
+    var extra2 = function (v) { return SORTS.filter(function (s) { return s[0] === v; })[0][1]; };
+    $('fBody').innerHTML =
+      '<details class="fg" open><summary>Sort by' + CH + '</summary><div class="fopts">' + SORTS.map(function (s) { return opt('radio', '', s[0]); }).join('') + '</div></details>' +
+      GR.map(function (g) {
+        return '<details class="fg" data-g="' + g.k + '"><summary>' + g.t + '<b class="gn" hidden></b>' + CH + '</summary><div class="fopts' + (g.chips ? ' chips' : '') + (g.dots ? ' dots' : '') + '">' +
+          g.opts.map(function (o) { return opt('checkbox', g.k, o, g.dots ? '<i class="dot" style="background:' + FCOL[o] + '"></i>' : ''); }).join('') + '</div></details>';
+      }).join('') +
+      '<div class="fstock"><span id="stockL">Hide out of stock</span><button type="button" role="switch" aria-checked="false" aria-labelledby="stockL" id="fStock"></button></div>';
+
+    function ok(p, skip) {
+      if (st.hide && p.out) return false;
+      return GR.every(function (g) { var s = st.f[g.k]; return g.k === skip || !s.length || g.vals(p).some(function (v) { return s.indexOf(v) > -1; }); });
+    }
+    function sync() {
+      GR.forEach(function (g) {
+        var d = panel.querySelector('details[data-g="' + g.k + '"]'), n = st.f[g.k].length, gn = d.querySelector('.gn');
+        gn.hidden = !n; gn.textContent = n;
+        all('input', d).forEach(function (i) {
+          // the number beside an option is what you would get by adding it to the other choices made
+          var on = st.f[g.k].indexOf(i.value) > -1, c = pool.filter(function (p) { return ok(p, g.k) && g.vals(p).indexOf(i.value) > -1; }).length;
+          i.checked = on; i.parentNode.querySelector('.n').textContent = c; i.parentNode.classList.toggle('zero', !c && !on);
+        });
+      });
+      all('input[name="fsort"]', panel).forEach(function (i) { i.checked = i.value === st.sort; });
+      $('fStock').setAttribute('aria-checked', st.hide);
+      var chips = [];
+      GR.forEach(function (g) { st.f[g.k].forEach(function (v) { chips.push('<button type="button" data-g="' + g.k + '" data-v="' + esc(v) + '" aria-label="Remove filter: ' + esc(v) + '">' + esc(v) + X + '</button>'); }); });
+      if (st.hide) chips.push('<button type="button" data-stock aria-label="Show pieces that are out of stock">In stock only' + X + '</button>');
+      $('chosen').innerHTML = chips.join('') + (chips.length ? '<button type="button" class="clearall" data-clear>Clear all</button>' : '');
+      $('fClear').hidden = !chips.length;
+    }
     function draw() {
-      var list = pool.filter(function (p) { return st.tab === 'all' || p.cat === st.tab || p.style === st.tab || p.col === st.tab; });
-      if (st.sort !== 'featured') list = list.slice().sort(function (a, b) { return st.sort === 'low' ? a.price - b.price : b.price - a.price; });
-      $('count').textContent = list.length + (list.length === 1 ? ' piece' : ' pieces');
-      fill(grid, list);
+      var list = pool.filter(function (p) { return ok(p); });
+      if (st.sort === 'low') list.sort(function (a, b) { return a.price - b.price || a.ord - b.ord; });
+      else if (st.sort === 'high') list.sort(function (a, b) { return b.price - a.price || a.ord - b.ord; });
+      else if (st.sort === 'new') list.sort(function (a, b) { return (b.tag === 'New') - (a.tag === 'New') || b.ord - a.ord; });
+      var n = list.length, words = n + (n === 1 ? ' piece' : ' pieces');
+      $('count').textContent = words; $('fShow').textContent = 'Show ' + words;
+      if (n) fill(grid, list);
+      else grid.innerHTML = '<p class="none">No pieces match these filters.<br><br><button type="button" class="btn ghost" data-clear>Clear all filters</button></p>';
+      sync();
     }
-    if (tabs && !q) {
-      $('tabs').innerHTML = tabs.map(function (t) { return '<button type="button" data-f="' + t[0] + '" aria-pressed="' + (t[0] === st.tab) + '">' + t[1] + '</button>'; }).join('');
-      choose($('tabs'), 'data-f', function (f) { st.tab = f; draw(); });
-      window.addEventListener('hashchange', function () { fromHash(); all('#tabs button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.f === st.tab); }); draw(); $('bar').scrollIntoView(); });
+    function clear() { GR.forEach(function (g) { st.f[g.k] = []; }); st.hide = false; }
+
+    panel.addEventListener('change', function (e) {
+      var i = e.target;
+      if (i.name === 'fsort') { st.sort = i.value; return draw(); }
+      if (!i.dataset.g) return;
+      var s = st.f[i.dataset.g], k = s.indexOf(i.value);
+      if (i.checked && k < 0) s.push(i.value); else if (!i.checked && k > -1) s.splice(k, 1);
+      draw();
+    });
+    $('fStock').addEventListener('click', function () { st.hide = !st.hide; draw(); });
+    $('chosen').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-clear')) clear();
+      else if (b.hasAttribute('data-stock')) st.hide = false;
+      else { var s = st.f[b.dataset.g]; s.splice(s.indexOf(b.dataset.v), 1); }
+      draw();
+    });
+    grid.addEventListener('click', function (e) { if (e.target.closest('[data-clear]')) { clear(); draw(); } });
+    $('fClear').addEventListener('click', function () { clear(); draw(); });
+
+    // the panel: beside the pieces on a wide screen, a drawer from the left on a tablet or phone
+    function setPanel(open) {
+      shop.dataset.panel = open ? 'open' : 'closed';
+      $('fToggle').setAttribute('aria-expanded', open);
+      $('fLabel').textContent = wide.matches ? (open ? 'Hide filter & sort' : 'Show filter & sort') : 'Filter & sort';
+      var drawerOpen = open && !wide.matches;
+      $('fVeil').hidden = !drawerOpen; body.style.overflow = drawerOpen ? 'hidden' : '';
     }
-    $('sort').addEventListener('change', function () { st.sort = this.value; draw(); });
+    var was = wide.matches;
+    window.addEventListener('resize', function () { if (wide.matches !== was) { was = wide.matches; setPanel(was); } });
+    $('fToggle').addEventListener('click', function () { var open = shop.dataset.panel !== 'open'; setPanel(open); if (open && !wide.matches) $('fClose').focus(); });
+    [$('fClose'), $('fVeil'), $('fShow')].forEach(function (b) { b.addEventListener('click', function () { setPanel(false); $('fToggle').focus(); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wide.matches && shop.dataset.panel === 'open') { setPanel(false); $('fToggle').focus(); } });
+
+    // a link such as sheets.html#prints arrives with its filter already chosen
+    function fromHash() {
+      var h = decodeURIComponent(location.hash.slice(1)), pick = HASH[h] || (kind === 'collections' ? ['coll', h] : null);
+      var g = pick && GR.filter(function (x) { return x.k === pick[0]; })[0];
+      if (!g || g.opts.indexOf(pick[1]) < 0) return false;
+      st.f[g.k] = [pick[1]];
+      panel.querySelector('details[data-g="' + g.k + '"]').open = true;
+      return true;
+    }
+    fromHash();
+    window.addEventListener('hashchange', function () { if (fromHash()) { draw(); $('bar').scrollIntoView(); } });
+    setPanel(wide.matches);
     draw();
   }
 
   /* ---------- product page ---------- */
+  var SET = { sheets: '1 flat sheet, 1 fitted sheet and 2 pillowcases', towels: null };
+  var cap = function (w) { return w.charAt(0).toUpperCase() + w.slice(1); };
   function product() {
     var el = $('pdp'); if (!el) return;
     var st, p;
+    var stick = document.createElement('div'); stick.className = 'stick'; body.appendChild(stick);
+    var buyNow = function () { return { colour: p.sw[st.c], size: st.size, qty: st.q, t: st.tint }; };
+    function follow() { var row = el.querySelector('.buy'); stick.classList.toggle('on', !!row && row.getBoundingClientRect().bottom < 60); }
     function info() {
-      var colour = p.sw[st.c] || '';
+      var colour = p.sw[st.c] || '', price = money(priceOf(p, st.size));
+      var buyRow = p.out
+        ? '<div class="buy"><button type="button" class="btn" disabled>Sold out</button></div>'
+        : '<div class="buy"><div class="qty" role="group" aria-label="Quantity"><button type="button" data-q="-1" aria-label="One fewer">&minus;</button><span>' + st.q + '</span><button type="button" data-q="1" aria-label="One more">+</button></div><button type="button" class="btn" data-buy>Add to bag</button></div><button type="button" class="btn ghost" data-now>Buy it now</button>';
       $('info').innerHTML =
-        '<span class="kick">' + esc(p.col) + '</span><h1>' + esc(p.n) + '</h1><div class="price">' + money(priceOf(p, st.size)) + '</div><p>' + esc(p.d) + '</p>' +
+        '<span class="kick">' + esc(p.col) + '</span><h1>' + esc(p.n) + '</h1><div class="price">' + price + '</div><p>' + esc(p.d) + '</p>' +
         (p.sw.length > 1 ? '<div class="opt"><span>Colour: ' + colour + '</span><div class="chips col" id="pCol">' + p.sw.map(function (c, i) { return '<button type="button" data-c="' + i + '" aria-pressed="' + (i === st.c) + '" aria-label="' + c + '" title="' + c + '" style="background:' + COL[c] + '"></button>'; }).join('') + '</div></div>' : '') +
-        (p.sized ? '<div class="opt"><span>Size</span><div class="chips txt">' + ['single', 'queen', 'king'].map(function (s) { return '<button type="button" data-size="' + s + '" aria-pressed="' + (s === st.size) + '">' + s.charAt(0).toUpperCase() + s.slice(1) + '</button>'; }).join('') + '</div></div>' : '') +
-        '<div class="buy"><div class="qty" role="group" aria-label="Quantity"><button type="button" data-q="-1" aria-label="One fewer">&minus;</button><span>' + st.q + '</span><button type="button" data-q="1" aria-label="One more">+</button></div><button type="button" class="btn" data-buy>Add to bag</button></div>' +
+        (p.sized ? '<div class="opt"><span>Size <button type="button" class="guide" data-guide>Size guide</button></span><div class="chips txt">' + p.sizes.map(function (s) { return '<button type="button" data-size="' + s + '" aria-pressed="' + (s === st.size) + '">' + cap(s) + '</button>'; }).join('') + '</div></div>' : '') +
+        buyRow +
         '<button type="button" class="tlink" data-wish="' + p.id + '" aria-pressed="' + (wish.read().indexOf(p.id) > -1) + '" style="align-self:flex-start;border-width:0 0 1px">Save for later</button>' +
-        '<div class="acc"><details open><summary>Material and details</summary><div>' + esc(p.mat) + '. ' + esc(p.col) + ' collection.</div></details>' +
+        '<ul class="promise"><li>Free delivery across Pakistan: 2 to 3 working days in Karachi, 3 to 7 elsewhere</li><li>Cash on delivery, card, bank transfer, JazzCash or Easypaisa</li><li>Exchange or return unused pieces within 7 days</li></ul>' +
+        '<div class="acc"><details open><summary>Material and details</summary><div>' + esc(p.mat) + '. ' + esc(p.col) + ' collection.' + (SET[p.cat] ? '<br>In the set: ' + SET[p.cat] + '.' : '') + '</div></details>' +
+        (p.sized ? '<details id="guide"><summary>Size guide</summary><div>' + SIZE_TABLE + '</div></details>' : '') +
         '<details><summary>Care</summary><div>Machine wash cool with like colours. Line dry in shade. Warm iron if needed. Do not bleach.</div></details>' +
         '<details><summary>Delivery and returns</summary><div>Free delivery across Pakistan. Cash on delivery available. See <a href="shipping-delivery.html">Shipping &amp; Delivery</a> and <a href="returns-exchange.html">Returns &amp; Exchange</a>.</div></details></div>';
       var tint = st.c ? COL[colour] : p.t || '', m = $('shot');
       m.classList.toggle('tint', !!tint); m.style.setProperty('--t', tint || 'transparent');
       st.tint = tint;
+      stick.innerHTML = '<div class="wrap"><span><b>' + esc(p.n) + '</b><small>' + price + (p.sized ? ' · ' + cap(st.size) : '') + (colour ? ' · ' + colour : '') + '</small></span>' + (p.out ? '<button type="button" class="btn" disabled>Sold out</button>' : '<button type="button" class="btn" data-stick>Add to bag</button>') + '</div>';
     }
     function load() {
-      p = byId(location.hash.slice(1)) || P[0]; st = { c: 0, size: 'queen', q: 1 };
+      p = byId(location.hash.slice(1)) || P[0]; st = { c: 0, size: p.sizes.indexOf('queen') > -1 ? 'queen' : p.sizes[0] || 'queen', q: 1 };
       document.title = p.n + ' | Hemmings';
       $('crumbs').innerHTML = '<a href="index.html">Home</a><span>/</span><a href="' + CATPAGE[p.cat] + '">' + CATS[p.cat] + '</a><span>/</span><span>' + esc(p.n) + '</span>';
       var shots = [p.img, p.img2 || 'r_fabric', p.cat === 'towels' ? 'r_bath5' : 'r_room'].filter(function (s, i, a) { return a.indexOf(s) === i; });
       $('gal').innerHTML = '<div class="main" id="shot"><img id="shotImg" src="img/' + shots[0] + '.jpg" alt="' + esc(p.n) + '" style="object-position:' + (p.pos || '50% 50%') + '"></div><div class="thumbs">' + shots.map(function (s, i) { return '<button type="button" data-shot="' + s + '" aria-pressed="' + (i === 0) + '" aria-label="View ' + (i + 1) + '"><img src="img/' + s + '.jpg" alt=""></button>'; }).join('') + '</div>';
       info();
       fill($('also'), P.filter(function (x) { return x.cat === p.cat && x.id !== p.id; }).slice(0, 4));
-      window.scrollTo(0, 0);
+      window.scrollTo(0, 0); follow();
     }
     el.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-c],[data-size],[data-q],[data-buy],[data-shot]'); if (!b) return;
+      var b = e.target.closest('[data-c],[data-size],[data-q],[data-buy],[data-now],[data-guide],[data-shot]'); if (!b) return;
       if (b.dataset.shot) { $('shotImg').src = 'img/' + b.dataset.shot + '.jpg'; all('[data-shot]', el).forEach(function (t) { t.setAttribute('aria-pressed', t === b); }); return; }
+      if (b.hasAttribute('data-guide')) { var g = $('guide'); g.open = true; g.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return; }
+      if (b.hasAttribute('data-buy')) { addProduct(p, buyNow()); return; }
+      if (b.hasAttribute('data-now')) { addProduct(p, buyNow()); location.href = 'checkout.html'; return; }
       if (b.dataset.c) st.c = +b.dataset.c;
       else if (b.dataset.size) st.size = b.dataset.size;
       else if (b.dataset.q) st.q = Math.max(1, Math.min(10, st.q + +b.dataset.q));
-      else { addProduct(p, { colour: p.sw[st.c], size: st.size, qty: st.q, t: st.tint }); return; }
       info();
     });
+    stick.addEventListener('click', function (e) { if (e.target.closest('[data-stick]')) addProduct(p, buyNow()); });
+    window.addEventListener('scroll', follow, { passive: true });
+    window.addEventListener('resize', follow);
     window.addEventListener('hashchange', load);
     load();
   }
@@ -455,20 +624,28 @@
       var b = bag.read(), sub = b.reduce(function (n, l) { return n + l.qty * l.price; }, 0);
       el.innerHTML = b.length ? b.map(function (l, i) {
         var name = l.id ? '<a href="product.html#' + l.id + '">' + esc(l.name) + '</a>' : esc(l.name);
-        return '<div class="line"><div class="th" style="position:relative"><img src="img/' + l.img + '.jpg" alt="">' + (l.t ? '<i style="position:absolute;inset:0;mix-blend-mode:multiply;background:' + l.t + '"></i>' : '') + '</div><div><h3>' + name + '</h3><small>' + esc(l.variant) + '</small><button type="button" class="rm" data-rm="' + i + '">Remove</button></div>' +
+        return '<div class="line"><div class="th" style="position:relative"><img src="img/' + l.img + '.jpg" alt="">' + (l.t ? '<i style="position:absolute;inset:0;mix-blend-mode:multiply;background:' + l.t + '"></i>' : '') + '</div><div><h3>' + name + '</h3><small>' + esc(l.variant) + '</small><button type="button" class="rm" data-rm="' + i + '">Remove</button>' + (l.id ? '<button type="button" class="rm" data-later="' + i + '">Save for later</button>' : '') + '</div>' +
           '<div class="qty" role="group" aria-label="Quantity"><button type="button" data-i="' + i + '" data-d="-1" aria-label="One fewer">&minus;</button><span>' + l.qty + '</span><button type="button" data-i="' + i + '" data-d="1" aria-label="One more">+</button></div><strong>' + money(l.qty * l.price) + '</strong></div>';
       }).join('') : '<p class="none">Your bag is empty.<br><br><a class="btn" href="bestsellers.html">Shop bestsellers</a></p>';
       $('summary').hidden = !b.length;
-      $('summary').innerHTML = '<h2>Order summary</h2><dl><dt>Subtotal</dt><dd>' + money(sub) + '</dd><dt>Delivery</dt><dd>Free</dd></dl><div class="tot"><span>Total</span><span>' + money(sub) + '</span></div><button type="button" class="btn" data-checkout>Proceed to checkout</button><p class="note" id="coNote" role="status"></p>';
+      $('summary').innerHTML = '<h2>Order summary</h2><dl><dt>Subtotal</dt><dd>' + money(sub) + '</dd><dt>Delivery</dt><dd>Free</dd></dl><div class="tot"><span>Total</span><span>' + money(sub) + '</span></div><a class="btn" href="checkout.html">Proceed to checkout</a><a class="tlink" href="bestsellers.html">Continue shopping</a>';
+      var held = b.map(function (l) { return l.id; });
+      fill($('pair'), ['diamond-comforter', 'gul-cushion', 'bath-towel', 'rang-quilt', 'velvet-patch', 'colour-towels', 'white-percale', 'sage-sateen']
+        .filter(function (id) { return held.indexOf(id) < 0; }).slice(0, 4).map(byId));
     }
     $('bagWrap').addEventListener('click', function (e) {
-      var t = e.target.closest('[data-rm],[data-d],[data-checkout]'); if (!t) return;
+      var t = e.target.closest('[data-rm],[data-d],[data-later]'); if (!t) return;
       var b = bag.read().slice();
-      if ('checkout' in t.dataset) { $('coNote').textContent = 'Checkout opens on the store itself. This preview stops here.'; return; }
+      if (t.dataset.later) {
+        var gone = b.splice(+t.dataset.later, 1)[0];
+        if (wish.read().indexOf(gone.id) < 0) wish.write(wish.read().concat(gone.id));
+        bag.write(b); drawSaved(); return;
+      }
       if (t.dataset.rm) b.splice(+t.dataset.rm, 1);
       else { var i = +t.dataset.i; b[i] = Object.assign({}, b[i], { qty: b[i].qty + +t.dataset.d }); if (b[i].qty < 1) b.splice(i, 1); }
-      bag.write(b); draw();
+      bag.write(b);
     });
+    document.addEventListener('hr:bag', draw);
     draw(); drawSaved();
     if (location.hash === '#saved' && !$('saved').hidden) $('saved').scrollIntoView();
   }
@@ -480,14 +657,9 @@
     if (!contact.checkValidity()) { $('formNote').textContent = 'Please add your name, a valid email address and a message.'; return; }
     contact.reset(); $('formNote').textContent = 'Thank you. In this preview the message is not sent anywhere.';
   });
-  var track = $('trackForm');
-  if (track) track.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!track.checkValidity()) { $('trackNote').textContent = 'Please add your order number and phone number.'; return; }
-    $('trackNote').textContent = 'A sample of what a customer will see. Live tracking connects to the store and courier.';
-    $('trackSteps').hidden = false;
-  });
-
   hero(); bestsellers(); sheetRows(); builder(); film(); listing(); product(); bagPage();
   paint(); reveal();
+
+  // what the checkout and account pages (store.js) share with the rest of the store
+  window.HR = { $: $, all: all, esc: esc, money: money, bag: bag, wish: wish, byId: byId, fill: fill, door: door };
 })();

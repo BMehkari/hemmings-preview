@@ -17,9 +17,21 @@
 <main data-page="towels" data-list="towels">
 <header class="phead photo"><img src="img/r_stack.jpg" alt="" style="--pos:50% 50%"><p class="kick">Shop</p><h1 id="title">Towels</h1><p id="intro">Dense, absorbent cotton in easy colours.</p></header>
 <nav class="wrap crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>Towels</span></nav>
-<section class="wrap">
-  <div class="bar" id="bar"><div class="tabs" id="tabs" role="group" aria-label="Filter"></div><div class="right"><span class="count" id="count"></span><label class="sr" for="sort">Sort by</label><select id="sort"><option value="featured">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></div></div>
-  <div class="grid4" id="grid" aria-live="polite"></div>
+<section class="wrap shop" id="shop">
+  <div class="bar" id="bar">
+    <button type="button" class="fbtn" id="fToggle" aria-expanded="true" aria-controls="fPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span id="fLabel">Hide filter &amp; sort</span></button>
+    <div class="chosen" id="chosen"></div>
+    <span class="count" id="count" role="status"></span>
+  </div>
+  <div class="shopgrid">
+    <aside class="fpanel" id="fPanel" aria-label="Filter and sort">
+      <div class="fhead"><h2>Filter &amp; sort</h2><button type="button" id="fClose" aria-label="Close filter and sort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+      <div class="fbody" id="fBody"></div>
+      <div class="ffoot"><button type="button" class="btn" id="fShow">Show pieces</button><button type="button" class="tlink" id="fClear" hidden>Clear all</button></div>
+    </aside>
+    <div class="grid4" id="grid" aria-live="polite"></div>
+  </div>
+  <div class="fveil" id="fVeil" hidden></div>
 </section>
 </main>
 <script src="r.js"></script>
